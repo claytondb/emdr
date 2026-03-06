@@ -18,6 +18,22 @@ export function Session({ data, onUpdate, onComplete, onSafePlace }: SessionProp
   const [setNumber, setSetNumber] = useState(1);
   const [showSettings, setShowSettings] = useState(false);
   const [checkinIntensity, setCheckinIntensity] = useState(data.emotionIntensity);
+  const [currentPromptIndex, setCurrentPromptIndex] = useState(0);
+  const [setTimeRemaining, setSetTimeRemaining] = useState(0);
+  
+  // Rotating guidance prompts
+  const guidancePrompts = [
+    "Follow the light with your eyes...",
+    "Hold the memory lightly in mind",
+    "Just notice what comes up",
+    "Thoughts, feelings, sensations...",
+    "You don't need to force anything",
+    "Let your mind go where it needs to",
+    "Stay with whatever arises",
+    "Breathe naturally",
+    "Notice any body sensations",
+    "It's okay to feel what you feel",
+  ];
   
   // Settings
   const [speed, setSpeed] = useState(1); // seconds per full cycle
@@ -68,6 +84,14 @@ export function Session({ data, onUpdate, onComplete, onSafePlace }: SessionProp
     setElapsedTime(prev => prev + delta / 1000);
     setElapsedRef.current += delta;
     
+    // Update time remaining
+    const remaining = Math.max(0, setDuration - setElapsedRef.current / 1000);
+    setSetTimeRemaining(remaining);
+    
+    // Cycle guidance prompts every 4 seconds
+    const promptIndex = Math.floor(setElapsedRef.current / 4000) % guidancePrompts.length;
+    setCurrentPromptIndex(promptIndex);
+    
     // Calculate position (0-100)
     const cycleMs = speed * 1000;
     const progress = (delta / cycleMs) * 100;
@@ -95,7 +119,7 @@ export function Session({ data, onUpdate, onComplete, onSafePlace }: SessionProp
     }
     
     animationRef.current = requestAnimationFrame(animate);
-  }, [speed, setDuration, playTone]);
+  }, [speed, setDuration, playTone, guidancePrompts.length]);
 
   useEffect(() => {
     if (state === 'processing') {
@@ -200,6 +224,27 @@ export function Session({ data, onUpdate, onComplete, onSafePlace }: SessionProp
             boxShadow: `0 0 30px ${dotColor}, 0 0 60px ${dotColor}44`,
           }}
         />
+        
+        {/* Guidance overlay during processing */}
+        {state === 'processing' && (
+          <div className="guidance-overlay">
+            <p className="guidance-prompt" key={currentPromptIndex}>
+              {guidancePrompts[currentPromptIndex]}
+            </p>
+            <div className="progress-container">
+              <div 
+                className="progress-bar"
+                style={{ 
+                  width: `${((setDuration - setTimeRemaining) / setDuration) * 100}%`,
+                  background: dotColor,
+                }}
+              />
+            </div>
+            <p className="time-remaining">
+              {Math.ceil(setTimeRemaining)}s remaining
+            </p>
+          </div>
+        )}
       </div>
 
       {/* Footer */}
