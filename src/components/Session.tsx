@@ -13,7 +13,7 @@ type SessionState = 'instructions' | 'processing' | 'paused' | 'checkin';
 export function Session({ data, onUpdate, onComplete, onSafePlace }: SessionProps) {
   const [state, setState] = useState<SessionState>('instructions');
   const [position, setPosition] = useState(50);
-  const [direction, setDirection] = useState<1 | -1>(1);
+  const directionRef = useRef<1 | -1>(1);
   const [elapsedTime, setElapsedTime] = useState(0);
   const [setNumber, setSetNumber] = useState(1);
   const [showSettings, setShowSettings] = useState(false);
@@ -29,7 +29,7 @@ export function Session({ data, onUpdate, onComplete, onSafePlace }: SessionProp
   const animationRef = useRef<number | null>(null);
   const lastTimeRef = useRef<number>(0);
   const audioContextRef = useRef<AudioContext | null>(null);
-  const setStartTimeRef = useRef<number>(0);
+  const setElapsedRef = useRef<number>(0); // Accumulated time in current set (ms)
 
   const playTone = useCallback((pan: number) => {
     if (!soundEnabled) return;
@@ -64,22 +64,23 @@ export function Session({ data, onUpdate, onComplete, onSafePlace }: SessionProp
     const delta = timestamp - lastTimeRef.current;
     lastTimeRef.current = timestamp;
     
-    // Update elapsed time
+    // Update elapsed times
     setElapsedTime(prev => prev + delta / 1000);
+    setElapsedRef.current += delta;
     
     // Calculate position (0-100)
     const cycleMs = speed * 1000;
     const progress = (delta / cycleMs) * 100;
     
     setPosition(prev => {
-      let newPos = prev + progress * direction;
+      let newPos = prev + progress * directionRef.current;
       
       if (newPos >= 95) {
-        setDirection(-1);
+        directionRef.current = -1;
         playTone(1); // Right ear
         return 95;
       } else if (newPos <= 5) {
-        setDirection(1);
+        directionRef.current = 1;
         playTone(-1); // Left ear
         return 5;
       }
@@ -88,19 +89,17 @@ export function Session({ data, onUpdate, onComplete, onSafePlace }: SessionProp
     });
     
     // Check if set is complete
-    const setElapsed = (timestamp - setStartTimeRef.current) / 1000;
-    if (setElapsed >= setDuration) {
+    if (setElapsedRef.current / 1000 >= setDuration) {
       setState('checkin');
       return;
     }
     
     animationRef.current = requestAnimationFrame(animate);
-  }, [speed, direction, setDuration, playTone]);
+  }, [speed, setDuration, playTone]);
 
   useEffect(() => {
     if (state === 'processing') {
       lastTimeRef.current = 0;
-      setStartTimeRef.current = performance.now();
       animationRef.current = requestAnimationFrame(animate);
     }
     
@@ -112,6 +111,7 @@ export function Session({ data, onUpdate, onComplete, onSafePlace }: SessionProp
   }, [state, animate]);
 
   const startProcessing = () => {
+    setElapsedRef.current = 0;
     setState('processing');
   };
 
@@ -129,6 +129,7 @@ export function Session({ data, onUpdate, onComplete, onSafePlace }: SessionProp
   const handleCheckinContinue = () => {
     onUpdate({ emotionIntensity: checkinIntensity });
     setSetNumber(prev => prev + 1);
+    setElapsedRef.current = 0;
     setState('processing');
   };
 
