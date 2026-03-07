@@ -15,21 +15,28 @@ export function TargetMemory({ data, onUpdate, onContinue, onBack }: TargetMemor
       <div className="container container-narrow">
         <div className="phase-header">
           <span className="phase-icon">🎯</span>
-          <h1 className="phase-title">Target Memory</h1>
+          <h1 className="phase-title">Assessment Phase</h1>
           <p className="phase-subtitle">
-            Choose what you'd like to process today
+            Identify your target memory and cognitions
           </p>
         </div>
 
         <div className="warning-box">
           <p>
-            ⚠️ For self-guided sessions, start with a mildly to moderately distressing 
-            memory (3-6 on a scale of 10). Save highly traumatic memories for work 
-            with a professional therapist.
+            ⚠️ <strong>For self-guided sessions:</strong> Start with a mildly to moderately 
+            distressing memory (SUD 3-6). Save highly traumatic memories (SUD 7+) for work 
+            with a{' '}
+            <a href="https://www.emdria.org/find-an-emdr-therapist/" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>
+              licensed EMDR therapist
+            </a>.
           </p>
         </div>
 
         <div className="card">
+          <h3 style={{ marginBottom: '0.5rem' }}>Target Memory</h3>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '1rem' }}>
+            The specific incident or image that represents the issue
+          </p>
           <div className="form-group">
             <label className="form-label">
               Briefly describe the memory or experience
@@ -42,13 +49,24 @@ export function TargetMemory({ data, onUpdate, onContinue, onBack }: TargetMemor
               rows={3}
             />
             <p className="form-hint">
-              You don't need to write every detail — just enough to identify it
+              Focus on a single specific moment — the "worst part" of the memory
             </p>
           </div>
+        </div>
 
+        <div className="card">
+          <h3 style={{ marginBottom: '0.5rem' }}>Cognitions</h3>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '1rem' }}>
+            The beliefs connected to this memory (
+            <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3122545/" target="_blank" rel="noopener noreferrer" className="link">
+              learn more
+            </a>
+            )
+          </p>
+          
           <div className="form-group">
             <label className="form-label">
-              Negative belief about yourself (optional)
+              Negative Cognition (NC)
             </label>
             <input
               type="text"
@@ -58,13 +76,13 @@ export function TargetMemory({ data, onUpdate, onContinue, onBack }: TargetMemor
               onChange={(e) => onUpdate({ negativeBeliefs: e.target.value })}
             />
             <p className="form-hint">
-              What does this memory make you believe about yourself?
+              The irrational, negative self-belief that feels true when you recall the memory
             </p>
           </div>
 
           <div className="form-group">
             <label className="form-label">
-              Positive belief you'd prefer (optional)
+              Positive Cognition (PC)
             </label>
             <input
               type="text"
@@ -74,16 +92,28 @@ export function TargetMemory({ data, onUpdate, onContinue, onBack }: TargetMemor
               onChange={(e) => onUpdate({ positiveBeliefs: e.target.value })}
             />
             <p className="form-hint">
-              What would you like to believe instead?
+              The positive belief you would prefer to have about yourself
             </p>
           </div>
         </div>
 
         <div className="card">
+          <h3 style={{ marginBottom: '0.5rem' }}>
+            SUD Scale
+            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 'normal', marginLeft: '0.5rem' }}>
+              (Subjective Units of Disturbance)
+            </span>
+          </h3>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '1rem' }}>
+            When you think of the incident and the negative cognition, how disturbing does it 
+            feel <em>right now</em>? (
+            <a href="https://www.apa.org/ptsd-guideline/treatments/eye-movement-reprocessing" target="_blank" rel="noopener noreferrer" className="link">
+              about SUD
+            </a>
+            )
+          </p>
+          
           <div className="form-group">
-            <label className="form-label">
-              Current distress level (0-10)
-            </label>
             <div className="slider-value">{data.emotionIntensity}</div>
             <div className="slider-container">
               <input
@@ -95,30 +125,44 @@ export function TargetMemory({ data, onUpdate, onContinue, onBack }: TargetMemor
                 onChange={(e) => onUpdate({ emotionIntensity: Number(e.target.value) })}
               />
               <div className="slider-labels">
-                <span>0 (No distress)</span>
-                <span>10 (Extreme)</span>
+                <span>0 (No disturbance)</span>
+                <span>10 (Worst possible)</span>
               </div>
             </div>
           </div>
 
           <div className="form-group">
             <label className="form-label">
-              Where do you feel it in your body? (optional)
+              Body Sensation
             </label>
             <input
               type="text"
               className="form-input"
-              placeholder="Chest, stomach, shoulders, throat..."
+              placeholder="Chest tightness, stomach knot, shoulders, throat..."
               value={data.bodyLocation}
               onChange={(e) => onUpdate({ bodyLocation: e.target.value })}
             />
+            <p className="form-hint">
+              Where do you feel the disturbance in your body right now?
+            </p>
           </div>
         </div>
+
+        {data.emotionIntensity >= 7 && (
+          <div className="warning-box" style={{ background: 'rgba(239, 68, 68, 0.1)', borderColor: 'rgba(239, 68, 68, 0.3)' }}>
+            <p style={{ color: '#f87171' }}>
+              ⚠️ <strong>High distress detected (SUD {data.emotionIntensity}).</strong> Consider 
+              choosing a less intense memory for self-guided work, or working with a professional 
+              therapist for this memory.
+            </p>
+          </div>
+        )}
 
         <div className="info-box">
           <p>
             <strong>Remember:</strong> You can return to your safe place at any time 
-            during the session. You are in complete control.
+            during the session. You are in complete control. Processing typically 
+            continues until SUD reaches 0-1.
           </p>
         </div>
 
@@ -131,7 +175,7 @@ export function TargetMemory({ data, onUpdate, onContinue, onBack }: TargetMemor
             onClick={onContinue}
             disabled={!canContinue}
           >
-            Begin Processing →
+            Begin Desensitization →
           </button>
         </div>
       </div>

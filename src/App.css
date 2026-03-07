@@ -562,6 +562,26 @@ body {
   font-weight: bold;
 }
 
+/* Links */
+.link {
+  color: var(--accent);
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+
+.link:hover {
+  opacity: 0.8;
+  text-decoration: underline;
+}
+
+/* Checkbox styling */
+input[type="checkbox"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
 /* Guidance overlay during processing */
 .guidance-overlay {
   position: absolute;

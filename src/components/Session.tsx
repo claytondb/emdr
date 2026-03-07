@@ -21,23 +21,27 @@ export function Session({ data, onUpdate, onComplete, onSafePlace }: SessionProp
   const [currentPromptIndex, setCurrentPromptIndex] = useState(0);
   const [setTimeRemaining, setSetTimeRemaining] = useState(0);
   
-  // Rotating guidance prompts
+  // Rotating guidance prompts (therapeutic cues based on EMDR protocol)
   const guidancePrompts = [
     "Follow the light with your eyes...",
-    "Hold the memory lightly in mind",
+    "Hold the memory lightly in awareness",
     "Just notice what comes up",
-    "Thoughts, feelings, sensations...",
+    "Thoughts, feelings, images, sensations...",
     "You don't need to force anything",
-    "Let your mind go where it needs to",
+    "Let your mind process naturally",
     "Stay with whatever arises",
-    "Breathe naturally",
-    "Notice any body sensations",
-    "It's okay to feel what you feel",
+    "Breathe naturally and easily",
+    "Notice where you feel it in your body",
+    "It's safe to feel what you feel",
+    "Your brain knows how to heal",
+    "Just observe, don't judge",
   ];
   
-  // Settings
-  const [speed, setSpeed] = useState(1); // seconds per full cycle
-  const [setDuration, setSetDuration] = useState(30); // seconds per set
+  // Settings - Research-backed defaults:
+  // Standard BLS: ~1 Hz (1 cycle/second), sets of 24 seconds
+  // Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC4387929/
+  const [speed, setSpeed] = useState(1); // seconds per full cycle (1 Hz)
+  const [setDuration, setSetDuration] = useState(24); // seconds per set (standard 24 passes)
   const [dotSize, setDotSize] = useState(40);
   const [dotColor, setDotColor] = useState('#22d3ee');
   const [soundEnabled, setSoundEnabled] = useState(false);
@@ -282,38 +286,48 @@ export function Session({ data, onUpdate, onComplete, onSafePlace }: SessionProp
             </div>
             
             <div className="form-group">
-              <label className="form-label">Speed (seconds per cycle)</label>
+              <label className="form-label">
+                Speed (seconds per cycle)
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', fontWeight: 'normal' }}>
+                  Research standard: 1.0s (1 Hz)
+                </span>
+              </label>
               <input
                 type="range"
                 className="slider"
                 min="0.5"
-                max="3"
+                max="2"
                 step="0.1"
                 value={speed}
                 onChange={(e) => setSpeed(Number(e.target.value))}
               />
               <div className="slider-labels">
-                <span>Fast</span>
+                <span>Faster (1.2 Hz)</span>
                 <span>{speed.toFixed(1)}s</span>
-                <span>Slow</span>
+                <span>Slower</span>
               </div>
             </div>
 
             <div className="form-group">
-              <label className="form-label">Set duration (seconds)</label>
+              <label className="form-label">
+                Set duration (seconds)
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', fontWeight: 'normal' }}>
+                  Research standard: 24s (24 passes)
+                </span>
+              </label>
               <input
                 type="range"
                 className="slider"
                 min="15"
-                max="60"
-                step="5"
+                max="45"
+                step="3"
                 value={setDuration}
                 onChange={(e) => setSetDuration(Number(e.target.value))}
               />
               <div className="slider-labels">
                 <span>15s</span>
                 <span>{setDuration}s</span>
-                <span>60s</span>
+                <span>45s</span>
               </div>
             </div>
 
@@ -363,14 +377,17 @@ export function Session({ data, onUpdate, onComplete, onSafePlace }: SessionProp
         </>
       )}
 
-      {/* Check-in Modal */}
+      {/* Check-in Modal - SUD Scale (Subjective Units of Disturbance) */}
       {state === 'checkin' && (
         <div className="checkin-modal">
           <div className="checkin-content">
-            <h2>Check-in</h2>
+            <h2>SUD Check-in</h2>
+            <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '0.5rem' }}>
+              Subjective Units of Disturbance Scale
+            </p>
             <p>
               Take a breath. Notice what came up during that set.<br />
-              What's your current distress level?
+              When you think of the target memory now, what's your distress level?
             </p>
             
             <div className="slider-value">{checkinIntensity}</div>
@@ -384,8 +401,8 @@ export function Session({ data, onUpdate, onComplete, onSafePlace }: SessionProp
                 onChange={(e) => setCheckinIntensity(Number(e.target.value))}
               />
               <div className="slider-labels">
-                <span>0 (No distress)</span>
-                <span>10 (Extreme)</span>
+                <span>0 (Neutral)</span>
+                <span>10 (Worst possible)</span>
               </div>
             </div>
 
@@ -398,9 +415,21 @@ export function Session({ data, onUpdate, onComplete, onSafePlace }: SessionProp
               </button>
             </div>
             
-            {checkinIntensity <= 2 && (
+            {checkinIntensity <= 1 && (
               <p style={{ marginTop: '1rem', color: 'var(--success)', fontSize: '0.9rem' }}>
-                Great progress! Your distress has significantly decreased.
+                🎉 Excellent! SUD of 0-1 indicates successful processing. Consider moving 
+                to the closing phase.
+              </p>
+            )}
+            {checkinIntensity === 2 && (
+              <p style={{ marginTop: '1rem', color: 'var(--success)', fontSize: '0.9rem' }}>
+                Great progress! A few more sets may bring this to 0-1.
+              </p>
+            )}
+            {checkinIntensity >= 8 && setNumber >= 3 && (
+              <p style={{ marginTop: '1rem', color: 'var(--warning)', fontSize: '0.9rem' }}>
+                If distress isn't decreasing, consider ending the session and returning 
+                to your safe place. Some memories need professional support.
               </p>
             )}
           </div>
